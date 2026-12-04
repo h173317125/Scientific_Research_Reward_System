@@ -109,3 +109,23 @@ def mark_used(item_id: int, used_time: str) -> None:
         conn.commit()
     finally:
         conn.close()
+
+
+def delete(item_id: int) -> None:
+    conn = database.get_connection()
+    try:
+        conn.execute("DELETE FROM reward_inventory WHERE id = ?", (item_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def delete_used() -> int:
+    """删除所有已使用的库存记录，返回删除条数。"""
+    conn = database.get_connection()
+    try:
+        cur = conn.execute("DELETE FROM reward_inventory WHERE is_used = 1")
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()

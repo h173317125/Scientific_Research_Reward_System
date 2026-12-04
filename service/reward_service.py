@@ -37,3 +37,12 @@ def use_reward(item_id: int, quantity: int = 1) -> bool:
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         reward_dao.mark_used(item_id, now)
         return True
+
+
+def delete_reward(item_id: int) -> None:
+    reward_dao.delete(item_id)
+
+
+def clear_used_rewards() -> int:
+    """清空所有已使用的奖励记录，返回删除条数。"""
+    return reward_dao.delete_used()

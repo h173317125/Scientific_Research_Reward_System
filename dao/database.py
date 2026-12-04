@@ -42,6 +42,15 @@ CREATE TABLE IF NOT EXISTS focus_records (
     end_time TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS task_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER,
+    level TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_date TEXT NOT NULL,
+    completed_date TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS app_meta (
     key TEXT PRIMARY KEY,
     value TEXT

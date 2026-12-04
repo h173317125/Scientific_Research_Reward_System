@@ -98,7 +98,7 @@ class TaskSection(QWidget):
         row_layout.addWidget(checkbox, 1)
 
         delete_btn = QPushButton("删除")
-        delete_btn.setFixedWidth(52)
+        delete_btn.setFixedWidth(72)
         delete_btn.clicked.connect(lambda _=False, tid=task.id: self._delete(tid))
         row_layout.addWidget(delete_btn)
 

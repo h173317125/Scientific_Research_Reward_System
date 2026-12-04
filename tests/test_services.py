@@ -26,7 +26,7 @@ class TestServices(unittest.TestCase):
     def tearDown(self):
         conn = database.get_connection()
         try:
-            for table in ("tasks", "reward_inventory", "focus_records"):
+            for table in ("tasks", "reward_inventory", "focus_records", "task_history"):
                 conn.execute(f"DELETE FROM {table}")
             conn.execute("UPDATE ticket_count SET count = 0")
             conn.commit()
@@ -139,6 +139,70 @@ class TestServices(unittest.TestCase):
         self.assertEqual(found.name, "新名")
         self.assertTrue(found.stackable)
         config_service.delete_pool_item("medium", item.id)
+
+    def test_history_daily_tasks(self):
+        t1 = task_service.add_task("small", "完成的小任务")
+        task_service.complete_task(t1.id)
+        task_service.add_task("medium", "未完成的中任务")
+        history = task_service.get_history_daily_tasks()
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0].content, "完成的小任务")
+
+    def test_history_large_tasks(self):
+        t = task_service.add_task("large", "阶段任务A")
+        task_service.complete_task(t.id)
+        task_service.add_task("large", "阶段任务B")
+        history = task_service.get_history_large_tasks()
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0].content, "阶段任务A")
+
+    def test_delete_task_keeps_history(self):
+        t = task_service.add_task("large", "持久化阶段任务")
+        task_service.complete_task(t.id)
+        self.assertEqual(len(task_service.get_history_large_tasks()), 1)
+        task_service.delete_task(t.id)
+        # 删除今日任务后，历史记录应保留
+        history = task_service.get_history_large_tasks()
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0].content, "持久化阶段任务")
+
+    def test_reopen_removes_history(self):
+        t = task_service.add_task("small", "临时完成")
+        task_service.complete_task(t.id)
+        self.assertEqual(len(task_service.get_history_daily_tasks()), 1)
+        task_service.reopen_task(t.id)
+        self.assertEqual(len(task_service.get_history_daily_tasks()), 0)
+
+    def test_past_focus_records_query(self):
+        from datetime import datetime
+        focus_timer_service.save_record("2020-01-01", 100, "timer", "08:00", "08:01")
+        today = datetime.now().strftime("%Y-%m-%d")
+        focus_timer_service.save_record(today, 200, "timer", "09:00", "09:03")
+        past = focus_timer_service.get_past_records()
+        self.assertEqual(len(past), 1)
+        self.assertEqual(past[0].duration_seconds, 100)
+
+    def test_delete_reward(self):
+        from models.reward_item import RewardItem
+        r = RewardItem(id="y2", name="测试券", stackable=False, level="small")
+        draw_service.grant_reward(r)
+        inv = reward_service.get_inventory(level="small")
+        self.assertEqual(len(inv), 1)
+        reward_service.delete_reward(inv[0].id)
+        self.assertEqual(len(reward_service.get_inventory(level="small")), 0)
+
+    def test_clear_used_rewards(self):
+        from models.reward_item import RewardItem
+        r = RewardItem(id="y3", name="奶茶", stackable=False, level="medium")
+        draw_service.grant_reward(r)
+        inv = reward_service.get_inventory(level="medium")
+        reward_service.use_reward(inv[0].id)
+        draw_service.grant_reward(r)
+        cleared = reward_service.clear_used_rewards()
+        self.assertEqual(cleared, 1)
+        remaining = reward_service.get_inventory(level="medium")
+        self.assertEqual(len(remaining), 1)
+        self.assertFalse(remaining[0].is_used)
 
 
 if __name__ == "__main__":

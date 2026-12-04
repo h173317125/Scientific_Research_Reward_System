@@ -1,4 +1,4 @@
-"""奖励背包页面：查看与使用奖励。"""
+"""奖励背包页面：查看、使用与删除奖励。"""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
@@ -53,9 +53,7 @@ class InventoryTab(QWidget):
             row = self._table.rowCount()
             self._table.insertRow(row)
 
-            name_item = QTableWidgetItem(item.reward_name)
-            self._table.setItem(row, 0, name_item)
-
+            self._table.setItem(row, 0, QTableWidgetItem(item.reward_name))
             self._table.setItem(row, 1, QTableWidgetItem(item.obtained_time))
 
             qty = str(item.stack_count) if item.is_stackable else "1"
@@ -67,12 +65,13 @@ class InventoryTab(QWidget):
                 status_item.setForeground(Qt.gray)
             self._table.setItem(row, 3, status_item)
 
-            btn = QPushButton("使用")
-            btn.setFixedWidth(60)
+            btn = QPushButton()
+            btn.setFixedWidth(72)
             if item.is_used:
-                btn.setEnabled(False)
-                btn.setText("已使用")
+                btn.setText("删除")
+                btn.clicked.connect(lambda _=False, i=item: self._delete_item(i))
             else:
+                btn.setText("使用")
                 btn.clicked.connect(lambda _=False, i=item: self._use(i))
             self._table.setCellWidget(row, 4, btn)
 
@@ -99,6 +98,15 @@ class InventoryTab(QWidget):
                 reward_service.use_reward(item.id)
                 self.refresh()
 
+    def _delete_item(self, item) -> None:
+        ret = QMessageBox.question(
+            self, "删除记录", f"删除已使用的「{item.reward_name}」记录吗？",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+        )
+        if ret == QMessageBox.Yes:
+            reward_service.delete_reward(item.id)
+            self.refresh()
+
 
 class InventoryPage(QWidget):
     def __init__(self, parent=None):
@@ -114,6 +122,9 @@ class InventoryPage(QWidget):
         self._filter.currentTextChanged.connect(self.refresh)
         top.addWidget(self._filter)
         top.addStretch(1)
+        self._clear_used_btn = QPushButton("清空已使用")
+        self._clear_used_btn.clicked.connect(self._clear_used)
+        top.addWidget(self._clear_used_btn)
         layout.addLayout(top)
 
         self._tabs = QTabWidget()
@@ -128,6 +139,15 @@ class InventoryPage(QWidget):
         for level, tab in self._tab_widgets.items():
             tab._used_filter = self._filter.currentText()
             tab.refresh()
+
+    def _clear_used(self) -> None:
+        ret = QMessageBox.question(
+            self, "清空已使用", "确定删除所有已使用的奖励记录吗？",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+        )
+        if ret == QMessageBox.Yes:
+            reward_service.clear_used_rewards()
+            self.refresh()
 
     def showEvent(self, event) -> None:
         super().showEvent(event)

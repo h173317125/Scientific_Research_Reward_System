@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -90,6 +91,26 @@ class FocusTimerPage(QWidget):
         mode_row.addStretch(1)
         layout.addLayout(mode_row)
 
+        # 番茄钟时长设置
+        self._settings_widget = QWidget()
+        settings_row = QHBoxLayout(self._settings_widget)
+        settings_row.setContentsMargins(0, 0, 0, 0)
+        settings_row.addStretch(1)
+        settings_row.addWidget(QLabel("工作"))
+        self._work_spin = QSpinBox()
+        self._work_spin.setRange(1, 180)
+        self._work_spin.setSuffix(" 分钟")
+        self._work_spin.setFixedWidth(100)
+        settings_row.addWidget(self._work_spin)
+        settings_row.addWidget(QLabel("休息"))
+        self._break_spin = QSpinBox()
+        self._break_spin.setRange(1, 60)
+        self._break_spin.setSuffix(" 分钟")
+        self._break_spin.setFixedWidth(100)
+        settings_row.addWidget(self._break_spin)
+        settings_row.addStretch(1)
+        layout.addWidget(self._settings_widget)
+
         # 阶段提示
         self._phase_label = QLabel("")
         self._phase_label.setAlignment(Qt.AlignCenter)
@@ -137,8 +158,31 @@ class FocusTimerPage(QWidget):
 
     def _load_settings(self) -> None:
         self._settings = config_service.load_settings()
-        self._work_seconds = int(self._settings["pomodoro_work_minutes"]) * 60
-        self._break_seconds = int(self._settings["pomodoro_break_minutes"]) * 60
+        work_min = int(self._settings["pomodoro_work_minutes"])
+        break_min = int(self._settings["pomodoro_break_minutes"])
+        self._work_seconds = work_min * 60
+        self._break_seconds = break_min * 60
+        self._work_spin.blockSignals(True)
+        self._break_spin.blockSignals(True)
+        self._work_spin.setValue(work_min)
+        self._break_spin.setValue(break_min)
+        self._work_spin.blockSignals(False)
+        self._break_spin.blockSignals(False)
+        self._work_spin.valueChanged.connect(self._on_settings_changed)
+        self._break_spin.valueChanged.connect(self._on_settings_changed)
+
+    def _on_settings_changed(self) -> None:
+        work_min = self._work_spin.value()
+        break_min = self._break_spin.value()
+        self._work_seconds = work_min * 60
+        self._break_seconds = break_min * 60
+        self._settings["pomodoro_work_minutes"] = work_min
+        self._settings["pomodoro_break_minutes"] = break_min
+        config_service.save_settings(self._settings)
+        # 空闲状态且处于工作阶段时，实时更新倒计时显示
+        if self._state == "idle" and self._mode == MODE_POMODORO and self._phase == "work":
+            self._remaining = self._work_seconds
+            self._update_display()
 
     # ---------- 模式与状态 ----------
     def _set_mode(self, mode: str) -> None:
@@ -152,6 +196,7 @@ class FocusTimerPage(QWidget):
             self._pomodoro_btn.setChecked(True)
         else:
             self._timer_mode_btn.setChecked(True)
+        self._settings_widget.setVisible(mode == MODE_POMODORO)
         self._update_display()
         self._update_controls()
 

@@ -1,9 +1,10 @@
-"""主窗口：底部 Tab 栏切换五个页面。"""
+"""主窗口：底部 Tab 栏切换六个页面。"""
 from __future__ import annotations
 
 from PySide6.QtWidgets import QMainWindow, QTabWidget
 
 from ui.focus_timer_page import FocusTimerPage
+from ui.history_page import HistoryPage
 from ui.inventory_page import InventoryPage
 from ui.lottery_page import LotteryPage
 from ui.pool_manager_page import PoolManagerPage
@@ -48,6 +49,12 @@ QComboBox {
     border-radius: 6px;
     padding: 6px 10px;
 }
+QSpinBox {
+    background: #ffffff;
+    border: 1px solid #cfdbd9;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
 QHeaderView::section {
     background: #e6efed;
     color: #2f4f4f;
@@ -76,12 +83,14 @@ class MainWindow(QMainWindow):
         self.lottery_page = LotteryPage()
         self.inventory_page = InventoryPage()
         self.focus_page = FocusTimerPage(self.toast.show_message)
+        self.history_page = HistoryPage()
         self.pool_page = PoolManagerPage()
 
         self.tabs.addTab(self.task_page, "📋 今日任务")
         self.tabs.addTab(self.lottery_page, "🎫 抽奖中心")
         self.tabs.addTab(self.inventory_page, "🎁 奖励背包")
         self.tabs.addTab(self.focus_page, "⏱️ 专注计时")
+        self.tabs.addTab(self.history_page, "🗂️ 历史记录")
         self.tabs.addTab(self.pool_page, "⚙️ 奖励池管理")
 
         self.setCentralWidget(self.tabs)

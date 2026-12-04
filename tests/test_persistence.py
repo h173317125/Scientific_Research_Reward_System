@@ -30,6 +30,8 @@ from service import task_service, ticket_service, reward_service, focus_timer_se
 init_database()
 tasks = task_service.get_daily_tasks("small")
 assert len(tasks) == 1 and tasks[0].content == "持久化测试任务" and tasks[0].is_completed
+hist = task_service.get_history_daily_tasks()
+assert len(hist) == 1 and hist[0].content == "持久化测试任务"
 assert ticket_service.get_ticket_count("small") == 1
 assert ticket_service.get_ticket_count("medium") == 2
 inv = reward_service.get_inventory(level="medium")

@@ -24,7 +24,7 @@ class TestDataLayer(unittest.TestCase):
         # 每个用例之间清空数据，保证独立性
         conn = database.get_connection()
         try:
-            for table in ("tasks", "reward_inventory", "focus_records"):
+            for table in ("tasks", "reward_inventory", "focus_records", "task_history"):
                 conn.execute(f"DELETE FROM {table}")
             conn.execute("UPDATE ticket_count SET count = 0")
             conn.commit()

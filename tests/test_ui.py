@@ -28,16 +28,16 @@ class TestUISmoke(unittest.TestCase):
     def tearDown(self):
         conn = database.get_connection()
         try:
-            for table in ("tasks", "reward_inventory", "focus_records"):
+            for table in ("tasks", "reward_inventory", "focus_records", "task_history"):
                 conn.execute(f"DELETE FROM {table}")
             conn.execute("UPDATE ticket_count SET count = 0")
             conn.commit()
         finally:
             conn.close()
 
-    def test_main_window_builds_with_five_tabs(self):
+    def test_main_window_builds_with_six_tabs(self):
         win = MainWindow()
-        self.assertEqual(win.tabs.count(), 5)
+        self.assertEqual(win.tabs.count(), 6)
         win.show()
         _app.processEvents()
         # 依次切换到每个页面并刷新，验证各页面 refresh 不抛异常
@@ -71,6 +71,28 @@ class TestUISmoke(unittest.TestCase):
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0].duration_seconds, 8)
         self.assertEqual(recs[0].mode, MODE_TIMER)
+
+    def test_pomodoro_settings_spinbox(self):
+        from service import config_service
+        notify = lambda text: None
+        page = FocusTimerPage(notify)
+        page._set_mode(MODE_POMODORO)
+        self.assertFalse(page._settings_widget.isHidden())
+        page._work_spin.setValue(30)
+        page._break_spin.setValue(10)
+        self.assertEqual(page._work_seconds, 30 * 60)
+        self.assertEqual(page._break_seconds, 10 * 60)
+        self.assertEqual(page._remaining, 30 * 60)
+        s = config_service.load_settings()
+        self.assertEqual(s["pomodoro_work_minutes"], 30)
+        self.assertEqual(s["pomodoro_break_minutes"], 10)
+        # 切换正计时模式时设置区隐藏
+        page._set_mode(MODE_TIMER)
+        self.assertTrue(page._settings_widget.isHidden())
+        # 恢复默认，避免影响其它用例
+        config_service.save_settings(
+            {"pomodoro_work_minutes": 25, "pomodoro_break_minutes": 5, "auto_start_break": True}
+        )
 
     def test_pomodoro_work_completion_saves_record(self):
         notify = lambda text: None

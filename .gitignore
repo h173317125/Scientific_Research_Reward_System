@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境
+.venv/
+venv/
+
+# PyInstaller 构建产物
+build/
+dist/
+
+# IDE / 编辑器
+.vscode/
+.idea/
+.claude/
+
+# 日志与运行时数据
+*.log
+error.log
+
+# 系统文件
+Thumbs.db
+.DS_Store

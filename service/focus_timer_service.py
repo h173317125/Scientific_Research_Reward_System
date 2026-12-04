@@ -1,6 +1,8 @@
 """专注记录的保存与查询（计时状态机在 UI 层用 QTimer 驱动）。"""
 from __future__ import annotations
 
+from datetime import datetime
+
 from dao import focus_dao
 from models.focus_record import FocusRecord
 
@@ -22,3 +24,9 @@ def get_records_by_date(date: str) -> list[FocusRecord]:
 
 def get_total_seconds_by_date(date: str) -> int:
     return sum(r.duration_seconds for r in focus_dao.get_by_date(date))
+
+
+def get_past_records() -> list[FocusRecord]:
+    """获取今天之前的全部专注记录（历史）。"""
+    today = datetime.now().strftime("%Y-%m-%d")
+    return focus_dao.get_before_date(today)
