@@ -1,0 +1,26 @@
+{
+  "small_pool": [
+    {"id": "s1", "name": "两颗糖果或一袋零食", "stackable": false},
+    {"id": "s2", "name": "3元自由支配券", "stackable": true},
+    {"id": "s3", "name": "听三首歌", "stackable": true},
+    {"id": "s4", "name": "5元自由支配券", "stackable": true},
+    {"id": "s5", "name": "一瓶小甜水（可兑换3元支配券）", "stackable": false},
+    {"id": "s6", "name": "发呆一会（冥想）", "stackable": false},
+    {"id": "s7", "name": "慢跑20分钟加肌肉锻炼", "stackable": false},
+    {"id": "s8", "name": "散步或快走30分钟", "stackable": false}
+  ],
+  "medium_pool": [
+    {"id": "m1", "name": "一杯奶茶或咖啡", "stackable": false},
+    {"id": "m2", "name": "一小时慢节奏纪录片/播客", "stackable": false},
+    {"id": "m3", "name": "欣赏一部电子图集", "stackable": false},
+    {"id": "m4", "name": "电视剧一集", "stackable": true},
+    {"id": "m5", "name": "12元自由支配券", "stackable": true},
+    {"id": "m6", "name": "B站1小时（需记录收获）", "stackable": false}
+  ],
+  "large_pool": [
+    {"id": "l1", "name": "附近景点游玩一天", "stackable": false},
+    {"id": "l2", "name": "游戏时间（不超过6小时）", "stackable": false},
+    {"id": "l3", "name": "拼图/油画/积木玩具一份", "stackable": false},
+    {"id": "l4", "name": "娱乐用具购物一次（100元内）", "stackable": true}
+  ]
+}

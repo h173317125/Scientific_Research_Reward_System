@@ -1,0 +1,5 @@
+{
+  "pomodoro_work_minutes": 25,
+  "pomodoro_break_minutes": 5,
+  "auto_start_break": true
+}
